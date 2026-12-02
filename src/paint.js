@@ -42,7 +42,7 @@ function ramp(hex) {
   _rampCache.set(hex, out);
   return out;
 }
-function outlineOf(hex) { const [h, s, l] = hexToHsl(hex); return hslToHex(hueToward(h, 260, 30), Math.min(1, s * 0.7 + 0.15), Math.min(0.16, l * 0.3)); }
+function outlineOf(hex) { const [h, s, l] = hexToHsl(hex); return hslToHex(hueToward(h, 260, 25), Math.min(1, s * 0.8 + 0.15), Math.min(0.3, l * 0.45)); }
 
 const LIGHT = (() => { const v = [-0.55, -0.7, 0.55]; const m = Math.hypot(...v); return v.map(x => x / m); })();
 function shadeIdx(nx, ny, nz, cap = 3, dim = 0) {
@@ -341,21 +341,25 @@ function paintDrone(spec, f) {
 
 // Actor cache: { idle:[c,c], walk:[c,c,c,c], atk:[c], flash:{...}, w, h, meta }
 const actorCache = new Map();
+const ACTOR_RES = 2; // sprites are painted at 2x and drawn at half size for finer, smoother detail
 function getActor(key, look) {
   if (actorCache.has(key)) return actorCache.get(key);
   const A = { idle: [], walk: [], atk: [], fidle: [], fwalk: [], fatk: [] };
-  const add = (arr, farr, pb) => { arr.push(pb.canvas()); farr.push(pb.canvas(true)); A.meta = A.meta || pb.meta; A.w = pb.w; A.h = pb.h; };
-  if (!look.S) look = Object.assign({}, look, { S: look.kind === 'chibi' ? 1.25 : look.kind === 'bat' ? 1 : 1.15 });
+  const half = m => m && m.hand ? { hand: [m.hand[0] / ACTOR_RES, m.hand[1] / ACTOR_RES], head: [m.head[0] / ACTOR_RES, m.head[1] / ACTOR_RES], feet: m.feet / ACTOR_RES } : { feet: null };
+  const add = (arr, farr, pb) => { arr.push(pb.canvas()); farr.push(pb.canvas(true)); if (!A.meta) A.meta = half(pb.meta); A.w = pb.w / ACTOR_RES; A.h = pb.h / ACTOR_RES; };
+  const baseS = look.S || (look.kind === 'chibi' ? 1.25 : look.kind === 'bat' ? 1 : 1.15);
+  look = Object.assign({}, look, { S: baseS * ACTOR_RES });
   if (look.kind === 'chibi') {
     for (let i = 0; i < 2; i++) add(A.idle, A.fidle, paintChibi(look, { idle: i }));
     for (let i = 0; i < 4; i++) add(A.walk, A.fwalk, paintChibi(look, { walk: i }));
     add(A.atk, A.fatk, paintChibi(look, { atk: true }));
-    A.atkMeta = paintChibi(look, { atk: true }).meta;
+    A.atkMeta = half(paintChibi(look, { atk: true }).meta);
   } else {
     const fn = look.kind === 'slime' ? paintSlime : look.kind === 'bat' ? paintBat : paintDrone;
     for (let i = 0; i < 2; i++) { const pb = fn(look, i); add(A.idle, A.fidle, pb); add(A.walk, A.fwalk, pb); }
     A.walk.push(...A.walk); A.fwalk.push(...A.fwalk);
     A.atk = [A.idle[1]]; A.fatk = [A.fidle[1]];
+    A.meta.feet = A.h - 2;
   }
   actorCache.set(key, A);
   return A;

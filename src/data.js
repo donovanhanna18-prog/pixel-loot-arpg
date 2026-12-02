@@ -3,16 +3,16 @@
 const TILE = 16;
 
 const ZONES = [
-  { id: 'crypt', ambient: '#4a4268', name: 'HAUNTED CRYPT', dark: 0.72, light: '#ffb060',
+  { id: 'crypt', ambient: '#e4dcf4', name: 'BLOSSOM RUINS', dark: 0.72, light: '#ffb060',
     tiles: { style: 'stone', floor: '#3a3646', floor2: '#2c2937', detail: '#56506a', wall: '#5a5470', wall2: '#3e3950', top: '#17151f' },
     enemies: ['slime', 'bat', 'skeleton', 'archer'], brute: 'ghoul', boss: 'colossus' },
-  { id: 'neon', ambient: '#6a6492', name: 'NEON METROPOLIS', dark: 0.55, light: '#40e0ff',
+  { id: 'neon', ambient: '#c8bff0', name: 'NEON METROPOLIS', dark: 0.55, light: '#40e0ff',
     tiles: { style: 'grid', floor: '#222636', floor2: '#2f3a55', detail: '#35f0ff', wall: '#2a2840', wall2: '#ff4fd8', top: '#0c0d16' },
     enemies: ['thug', 'drone', 'gunner', 'thug'], brute: 'cyborg', boss: 'overlord' },
-  { id: 'caves', ambient: '#3e5a5e', name: 'SUNKEN CAVERNS', dark: 0.7, light: '#7dffb0',
+  { id: 'caves', ambient: '#c4e8ea', name: 'CRYSTAL LAGOON', dark: 0.7, light: '#7dffb0',
     tiles: { style: 'cave', floor: '#2b3a36', floor2: '#22302c', detail: '#4fd08a', wall: '#4b5a4f', wall2: '#37443b', top: '#121a16' },
     enemies: ['bogslime', 'cavebat', 'shaman', 'bogslime'], brute: 'troll', boss: 'gloommother' },
-  { id: 'void', ambient: '#4c4280', name: 'VOID STATION', dark: 0.62, light: '#b98cff',
+  { id: 'void', ambient: '#d4cef4', name: 'STARLIGHT STATION', dark: 0.62, light: '#b98cff',
     tiles: { style: 'plate', floor: '#2a2f3d', floor2: '#1f2330', detail: '#8f7bff', wall: '#44506a', wall2: '#313a4f', top: '#0d0f1a' },
     enemies: ['voidslime', 'drone', 'android', 'android'], brute: 'mech', boss: 'sentinel' },
 ];

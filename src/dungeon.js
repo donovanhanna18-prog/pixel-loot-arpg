@@ -75,15 +75,15 @@ function genFloor(floor) {
   }
   // decorative props (some emit light)
   const props = [], lights = [];
-  const kinds = PROPS[zone.id];
+  const kinds = WORLD_STYLE[zone.id].props;
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    if (t[y * W + x] !== 1 || Math.random() > 0.045) continue;
+    if (t[y * W + x] !== 1 || Math.random() > 0.07) continue;
     if (Math.abs(x - start.cx) < 3 && Math.abs(y - start.cy) < 3) continue;
     if (Math.abs(x - stairs.x) < 2 && Math.abs(y - stairs.y) < 2) continue;
     if (chests.some(c => c.x === x && c.y === y)) continue;
     const kind = pick(kinds);
     props.push({ x, y, kind });
-    if (PROP_LIGHT[kind]) lights.push({ x: x * TILE + 8, y: y * TILE + 10, color: PROP_LIGHT[kind], r: 46 });
+    if (PROP_LIGHT_HD[kind]) lights.push({ x: x * TILE + 8, y: y * TILE + 6, color: PROP_LIGHT_HD[kind], r: 50 });
   }
   return { w: W, h: H, t, rooms, start, stairs, stairsOpen: !boss, spawns, chests, torches, props, lights, zone, floor, seen: new Uint8Array(W * H) };
 }

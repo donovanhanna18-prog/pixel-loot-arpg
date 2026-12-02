@@ -21,7 +21,7 @@ const UI = (() => {
       card.className = 'hero';
       const A = getActor('hero_' + key, HERO_LOOKS[key]);
       const c = document.createElement('canvas'); c.width = A.w * 3; c.height = A.h * 3;
-      const cx2 = c.getContext('2d'); cx2.imageSmoothingEnabled = false;
+      const cx2 = c.getContext('2d'); cx2.imageSmoothingEnabled = true;
       cx2.drawImage(A.idle[0], 0, 0, A.w * 3, A.h * 3);
       c.style.width = (A.w * 3) + 'px'; c.style.height = (A.h * 3) + 'px';
       card.appendChild(c);

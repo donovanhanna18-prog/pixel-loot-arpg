@@ -18,7 +18,7 @@ const FONT = (() => {
 })();
 
 // Draw text at pixel position. scale = pixel size. Returns width.
-function drawText(ctx, str, x, y, color = '#fff', scale = 1, shadow = '#000') {
+var drawText = function (ctx, str, x, y, color = '#fff', scale = 1, shadow = '#000') {
   str = String(str).toUpperCase();
   x = Math.round(x); y = Math.round(y);
   const pass = (ox, oy, col) => {
@@ -34,4 +34,24 @@ function drawText(ctx, str, x, y, color = '#fff', scale = 1, shadow = '#000') {
   pass(0, 0, color);
   return str.length * 4 * scale;
 }
-function textWidth(str, scale = 1) { return String(str).length * 4 * scale - scale; }
+var textWidth = function (str, scale = 1) { return String(str).length * 4 * scale - scale; };
+
+// ---- Smooth rounded font (overrides the bitmap font for the HD look) ----
+const UI_FONT = "'Fredoka', 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif";
+const _measure = document.createElement('canvas').getContext('2d');
+function fontFor(scale) { return `600 ${Math.round(7 * scale + 2)}px ${UI_FONT}`; }
+drawText = function (c, str, x, y, color = '#fff', scale = 1, shadow = '#000') {
+  str = String(str);
+  c.font = fontFor(scale); c.textBaseline = 'top'; c.textAlign = 'left';
+  if (shadow) { c.fillStyle = shadow; c.fillText(str, x + 0.6 * scale, y + 0.8 * scale); }
+  c.fillStyle = color; c.fillText(str, x, y);
+  return c.measureText(str).width;
+};
+textWidth = function (str, scale = 1) { _measure.font = fontFor(scale); return _measure.measureText(String(str)).width; };
+function drawTextO(c, str, x, y, color, scale = 1, outline = '#2a1848') {
+  str = String(str);
+  c.font = fontFor(scale); c.textBaseline = 'top'; c.textAlign = 'left';
+  c.lineJoin = 'round'; c.lineWidth = 2.2 * Math.max(1, scale * 0.8); c.strokeStyle = outline;
+  c.strokeText(str, x, y);
+  c.fillStyle = color; c.fillText(str, x, y);
+}

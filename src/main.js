@@ -2,7 +2,6 @@
 function fit() {
   const w = innerWidth, h = innerHeight;
   let s = Math.min(w / VW, h / VH);
-  if (s >= 2) s = Math.floor(s);
   canvas.style.width = Math.floor(VW * s) + 'px';
   canvas.style.height = Math.floor(VH * s) + 'px';
 }
