@@ -5,16 +5,16 @@ const TILE = 16;
 const ZONES = [
   { id: 'crypt', ambient: '#e4dcf4', name: 'BLOSSOM RUINS', dark: 0.72, light: '#ffb060',
     tiles: { style: 'stone', floor: '#3a3646', floor2: '#2c2937', detail: '#56506a', wall: '#5a5470', wall2: '#3e3950', top: '#17151f' },
-    enemies: ['slime', 'bat', 'skeleton', 'archer'], brute: 'ghoul', boss: 'colossus' },
+    enemies: ['slime', 'bat', 'skeleton', 'archer'], special: ['blossombomb', 'ruinknight', 'blossomwitch'], brute: 'ghoul', boss: 'colossus' },
   { id: 'neon', ambient: '#c8bff0', name: 'NEON METROPOLIS', dark: 0.55, light: '#40e0ff',
     tiles: { style: 'grid', floor: '#222636', floor2: '#2f3a55', detail: '#35f0ff', wall: '#2a2840', wall2: '#ff4fd8', top: '#0c0d16' },
-    enemies: ['thug', 'drone', 'gunner', 'thug'], brute: 'cyborg', boss: 'overlord' },
+    enemies: ['thug', 'drone', 'gunner', 'thug'], special: ['voltdrone', 'biker', 'holomortar'], brute: 'cyborg', boss: 'overlord' },
   { id: 'caves', ambient: '#c4e8ea', name: 'CRYSTAL LAGOON', dark: 0.7, light: '#7dffb0',
     tiles: { style: 'cave', floor: '#2b3a36', floor2: '#22302c', detail: '#4fd08a', wall: '#4b5a4f', wall2: '#37443b', top: '#121a16' },
-    enemies: ['bogslime', 'cavebat', 'shaman', 'bogslime'], brute: 'troll', boss: 'gloommother' },
+    enemies: ['bogslime', 'cavebat', 'shaman', 'bogslime'], special: ['pufferspore', 'reefbrute', 'tidecaller'], brute: 'troll', boss: 'gloommother' },
   { id: 'void', ambient: '#d4cef4', name: 'STARLIGHT STATION', dark: 0.62, light: '#b98cff',
     tiles: { style: 'plate', floor: '#2a2f3d', floor2: '#1f2330', detail: '#8f7bff', wall: '#44506a', wall2: '#313a4f', top: '#0d0f1a' },
-    enemies: ['voidslime', 'drone', 'android', 'android'], brute: 'mech', boss: 'sentinel' },
+    enemies: ['voidslime', 'drone', 'android', 'android'], special: ['novamite', 'phaselancer', 'starmortar'], brute: 'mech', boss: 'sentinel' },
 ];
 function zoneForFloor(f) { return ZONES[Math.floor((f - 1) / 5) % ZONES.length]; }
 function isBossFloor(f) { return f % 5 === 0; }
@@ -94,6 +94,22 @@ const ENEMIES = {
   android:  { name: 'Rogue Android', ai: 'ranged', hp: 28, dmg: 8, spd: 38, r: 6, xp: 11, tpl: 'human', proj: '#b98cff', pal: { o: '#0b0910', h: '#d0d6e8', s: '#d0d6e8', e: '#b98cff', a: '#8a93a8', b: '#5a6278', c: '#b98cff', d: '#35f0ff', l: '#5a6278', f: '#2a2f3d' } },
   mech:     { name: 'Siege Walker', ai: 'brute', hp: 140, dmg: 19, spd: 26, r: 11, xp: 38, tpl: 'human', scale: 2, pal: { o: '#0b0910', h: '#44506a', s: '#8a93a8', e: '#ff3d3d', a: '#5a6a8a', b: '#313a4f', c: '#ffb020', d: '#ffb020', l: '#313a4f', f: '#1a1f2a' } },
   sentinel: { name: 'VOID SENTINEL', ai: 'boss', hp: 1200, dmg: 22, spd: 34, r: 18, xp: 560, tpl: 'drone', scale: 3, proj: '#b98cff', pal: { o: '#0b0910', a: '#3a2f6a', b: '#1f1840', c: '#b98cff', e: '#35f0ff' } },
+
+  // special archetypes: bomber (runs in and explodes), charger (telegraphed lunge), mortar (lobbed ground blasts)
+  blossombomb: { name: 'Petal Bomb', ai: 'bomber', hp: 16, dmg: 15, spd: 60, r: 6, xp: 8 },
+  ruinknight:  { name: 'Ruin Lancer', ai: 'charger', hp: 48, dmg: 12, spd: 34, r: 7, xp: 14 },
+  blossomwitch:{ name: 'Bloom Witch', ai: 'mortar', hp: 30, dmg: 11, spd: 30, r: 6, xp: 13, proj: '#ff8ec8' },
+  voltdrone:   { name: 'Volt Drone', ai: 'bomber', hp: 16, dmg: 16, spd: 66, r: 6, xp: 8 },
+  biker:       { name: 'Chrome Rider', ai: 'charger', hp: 50, dmg: 13, spd: 38, r: 7, xp: 14 },
+  holomortar:  { name: 'Holo Bombardier', ai: 'mortar', hp: 32, dmg: 11, spd: 30, r: 6, xp: 13, proj: '#ff9a3d' },
+  pufferspore: { name: 'Puff Spore', ai: 'bomber', hp: 18, dmg: 16, spd: 56, r: 6, xp: 8 },
+  reefbrute:   { name: 'Reef Charger', ai: 'charger', hp: 56, dmg: 13, spd: 32, r: 8, xp: 15 },
+  tidecaller:  { name: 'Tide Caller', ai: 'mortar', hp: 32, dmg: 12, spd: 30, r: 6, xp: 13, proj: '#8ff0ff' },
+  novamite:    { name: 'Nova Mite', ai: 'bomber', hp: 18, dmg: 17, spd: 64, r: 6, xp: 9 },
+  phaselancer: { name: 'Phase Lancer', ai: 'charger', hp: 54, dmg: 14, spd: 36, r: 7, xp: 15 },
+  starmortar:  { name: 'Star Mortar', ai: 'mortar', hp: 34, dmg: 12, spd: 30, r: 6, xp: 14, proj: '#ffe066' },
+  gloomling:   { name: 'Gloomling', ai: 'melee', hp: 160, dmg: 15, spd: 40, r: 11, xp: 45 },
+  pylon:       { name: 'Shield Pylon', ai: 'pylon', hp: 150, dmg: 0, spd: 0, r: 7, xp: 12 },
 };
 
 // ---------- Loot ----------
@@ -103,7 +119,31 @@ const RARITIES = [
   { id: 2, name: 'Rare',      color: '#ffd84a', affixes: [3, 4], mult: 1.25, w: 10 },
   { id: 3, name: 'Epic',      color: '#c45cff', affixes: [4, 5], mult: 1.45, w: 3.2 },
   { id: 4, name: 'Legendary', color: '#ff8a1f', affixes: [4, 5], mult: 1.7,  w: 0.8 },
+  { id: 5, name: 'Mythic',    color: '#ff3d6e', affixes: [5, 6], mult: 2.0,  w: 0.12 },
 ];
+// Affix tiers: T1 is the best roll. Higher item level makes better tiers likelier.
+const AFFIX_TIERS = [null, { m: 1.6, c: '#ff3d6e' }, { m: 1.35, c: '#ff8a1f' }, { m: 1.15, c: '#ffd84a' }, { m: 1.0, c: '#8cf' }, { m: 0.85, c: '#aab' }];
+// Implicit bonus that comes with each base item, whatever its rarity.
+const BASE_IMPLICIT = {
+  Hood: ['statusChance', 3], Helm: ['armor', 4], Visor: ['crit', 2], Crown: ['cdr', 3], Circlet: ['int', 3],
+  Tunic: ['moveSpd', 2], Coat: ['hpRegen', 1], Mail: ['armor', 6], Plate: ['hp', 14], 'Exo-Vest': ['cdr', 3],
+  Wraps: ['atkSpd', 3], Gloves: ['crit', 2], Gauntlets: ['flatDmg', 2], Grips: ['lifeOnHit', 1],
+  Sandals: ['moveSpd', 4], Boots: ['armor', 3], Greaves: ['hp', 10], Striders: ['moveSpd', 5],
+  Band: ['magicFind', 6], Ring: ['dmgPct', 3], Loop: ['atkSpd', 3], Signet: ['critDmg', 8],
+  Charm: ['statusDmg', 8], Amulet: ['dmgPct', 4], Pendant: ['hp', 12], Talisman: ['statusChance', 4],
+  Staff: ['dmgPct', 5], Wand: ['atkSpd', 5], Scepter: ['statusChance', 4], Rod: ['statusDmg', 10],
+  Gunblade: ['critDmg', 10], 'Revolver Saber': ['atkSpd', 5], Shotblade: ['flatDmg', 3], 'Edge Carbine': ['crit', 3],
+};
+// Crafting materials
+const MATS = {
+  dust:   { name: 'Glimmer Dust', color: '#bfe8ff' },
+  shards: { name: 'Prism Shards', color: '#c45cff' },
+  cores:  { name: 'Star Cores',   color: '#ff3d6e' },
+};
+const STASH_SIZE = 120;
+const PACK_SIZE = 16;
+const MAX_PLUS = 10;
+const MAX_TIER = 10;
 const EQUIP_SLOTS = ['weapon', 'helm', 'chest', 'gloves', 'boots', 'ring1', 'ring2', 'amulet'];
 const SLOT_LABEL = { weapon: 'WPN', helm: 'HELM', chest: 'BODY', gloves: 'HAND', boots: 'FEET', ring1: 'RING', ring2: 'RING', amulet: 'NECK' };
 const ITEM_TYPES = ['weapon', 'helm', 'chest', 'gloves', 'boots', 'ring', 'amulet'];
@@ -185,4 +225,18 @@ const ENEMY_LOOKS = {
   android: { kind: 'chibi', skin: '#dfe4f0', hair: '#d0d6e8', hairStyle: 'helmet', eye: '#b98cff', outfit: '#8a93a8', outfit2: '#5a6278', trim: '#b98cff', pants: '#5a6278', boots: '#2a2f3d', glove: '#d0d6e8', extras: ['visor', 'antenna'], glow: '#b98cff' },
   mech: { kind: 'chibi', S: 1.6, body: 'bulky', skin: '#8a93a8', hair: '#5a6a8a', hairStyle: 'helmet', eye: '#ff3d3d', outfit: '#5a6a8a', outfit2: '#ffb020', trim: '#ffb020', pants: '#313a4f', boots: '#1a1f2a', glove: '#5a6a8a', extras: ['visor', 'pauldrons'], glow: '#ffb020' },
   sentinel: { kind: 'drone', S: 3, body: '#4a3f8a', trim: '#b98cff', eye: '#35f0ff', spikes: true },
+  blossombomb: { kind: 'slime', body: '#ff8ec8' },
+  ruinknight: { kind: 'chibi', S: 1.35, skin: '#e8e2c8', hair: '#b8a8d8', hairStyle: 'helmet', eye: '#ff6fae', outfit: '#8c7db4', outfit2: '#5a4a8a', trim: '#ffd34f', pants: '#6a5a8a', boots: '#3a2a4a', glove: '#b8a8d8', extras: ['pauldrons', 'cape'] },
+  blossomwitch: { kind: 'chibi', skin: '#f0c4a4', hair: '#ff8ec8', hairStyle: 'hood', eye: '#ff4fa8', outfit: '#c45ca8', outfit2: '#7a2a6a', trim: '#ffd34f', boots: '#3a1a3a', extras: ['robe', 'emblem'], glow: '#ff8ec8' },
+  voltdrone: { kind: 'drone', body: '#ffd84a', trim: '#5a4a20', eye: '#35f0ff' },
+  biker: { kind: 'chibi', S: 1.35, skin: '#c98f6a', hair: '#ff4fd8', hairStyle: 'mohawk', eye: '#35f0ff', outfit: '#3a3f75', outfit2: '#35f0ff', trim: '#35f0ff', pants: '#22263a', boots: '#111118', glove: '#111118', extras: ['coat', 'visor'], glow: '#35f0ff' },
+  holomortar: { kind: 'chibi', skin: '#bfc7d8', hair: '#5a6278', hairStyle: 'helmet', eye: '#ff9a3d', outfit: '#5c6680', outfit2: '#ff9a3d', trim: '#ff9a3d', pants: '#2b2b44', boots: '#16161e', glove: '#7a8399', extras: ['antenna', 'pauldrons'], glow: '#ff9a3d' },
+  pufferspore: { kind: 'slime', body: '#ffd34f' },
+  reefbrute: { kind: 'chibi', S: 1.35, body: 'bulky', skin: '#6fb7c6', hairStyle: 'bald', eye: '#ffe066', outfit: '#2f8f78', outfit2: '#1f5a4a', trim: '#ffc8b0', pants: '#3a5a6a', boots: '#1a2a2a', extras: ['horns'], hornColor: '#ffc8b0' },
+  tidecaller: { kind: 'chibi', skin: '#9ee0cf', hair: '#2f8f78', hairStyle: 'hood', eye: '#8ff0ff', outfit: '#3a7aa8', outfit2: '#8ff0ff', trim: '#ffe9a8', boots: '#1a2a3a', extras: ['robe', 'scarf'], glow: '#8ff0ff' },
+  novamite: { kind: 'slime', body: '#7cf4ff' },
+  phaselancer: { kind: 'chibi', S: 1.35, skin: '#dfe4f0', hair: '#b98cff', hairStyle: 'helmet', eye: '#35f0ff', outfit: '#4a3f8a', outfit2: '#b98cff', trim: '#35f0ff', pants: '#2c2460', boots: '#1a1640', glove: '#d0d6e8', extras: ['visor', 'cape'], glow: '#b98cff' },
+  starmortar: { kind: 'chibi', skin: '#dfe4f0', hair: '#d0d6e8', hairStyle: 'helmet', eye: '#ffe066', outfit: '#8a93a8', outfit2: '#ffe066', trim: '#ffe066', pants: '#5a6278', boots: '#2a2f3d', glove: '#d0d6e8', extras: ['antenna', 'emblem'], glow: '#ffe066' },
+  gloomling: { kind: 'slime', S: 1.9, body: '#9a5fd0', crown: true },
+  pylon: { kind: 'drone', body: '#7cf4ff', trim: '#2a3a6a', eye: '#ffffff' },
 };

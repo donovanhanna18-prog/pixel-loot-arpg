@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Pixel Loot ARPG</title>
+<title>Depths of the Shattered</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -24,7 +24,7 @@
       <button class="tb pot" data-act="potion"><span class="cd"></span><b>POT</b></button>
     </div>
     <div id="tmenu">
-      <button class="tm" data-act="inv">BAG</button>
+      <button class="tm" data-act="inv">PACK</button>
       <button class="tm" data-act="char">HERO</button>
       <button class="tm" data-act="auto">AUTO</button>
     </div>
@@ -33,23 +33,29 @@
   <!-- Title / class select -->
   <div id="title" class="screen">
     <h1>Depths of<br><span>the Shattered</span></h1>
-    <p class="sub">A 16-bit loot action RPG</p>
+    <p class="sub">Loot, extract, get stronger. Pick a hero to open your base.</p>
     <div id="heroes"></div>
     <div id="titleBtns">
       <button id="btnContinue" class="pbtn" style="display:none">CONTINUE</button>
     </div>
-    <p class="help">WASD move &middot; J / click attack &middot; 1 2 3 skills &middot; SPACE dash &middot; Q potion &middot; I bag &middot; C hero &middot; T auto-attack &middot; M map</p>
+    <p class="help">WASD move &middot; J / click attack &middot; 1 2 3 skills &middot; SPACE dash &middot; Q potion &middot; I backpack &middot; C hero &middot; T auto-battle &middot; M map</p>
+  </div>
+
+  <!-- Home base -->
+  <div id="hub" style="display:none">
+    <header id="hubHead"></header>
+    <nav id="hubTabs"></nav>
+    <main id="hubMain"></main>
   </div>
 
   <!-- Inventory -->
   <div id="inv" class="panel" style="display:none">
-    <div class="phead"><span>INVENTORY</span><span id="invGold"></span><button class="x" data-close>&times;</button></div>
+    <div class="phead"><span id="invTitle">BACKPACK</span><span id="invGold"></span><button class="x" data-close>&times;</button></div>
     <div class="invBody">
       <div class="col">
         <div id="equip"></div>
         <div id="invActions">
-          <button class="pbtn sm" id="btnSellCommon">SELL WHITE+BLUE</button>
-          <button class="pbtn sm" id="btnGamble">GAMBLE</button>
+          <button class="pbtn sm ghost" id="btnDropCommon">DROP ALL COMMON</button>
         </div>
       </div>
       <div class="col">
@@ -59,7 +65,7 @@
         <div id="tip"></div>
         <div id="tipBtns">
           <button class="pbtn sm" id="btnEquip">EQUIP</button>
-          <button class="pbtn sm" id="btnSell">SELL</button>
+          <button class="pbtn sm ghost" id="btnDrop">DROP</button>
         </div>
       </div>
     </div>
@@ -74,11 +80,11 @@
     </div>
   </div>
 
-  <!-- Death -->
-  <div id="dead" class="screen" style="display:none">
-    <h1 class="red">YOU FELL</h1>
-    <p class="sub" id="deadInfo"></p>
-    <button class="pbtn" id="btnRespawn">RISE AGAIN</button>
+  <!-- Raid summary -->
+  <div id="summary" class="screen" style="display:none">
+    <h1 id="sumTitle">EXTRACTED!</h1>
+    <div id="sumBody"></div>
+    <button class="pbtn" id="btnSumOk">RETURN TO BASE</button>
   </div>
 
 </div>
@@ -90,10 +96,14 @@
 <script src="src/data.js"></script>
 <script src="src/world.js"></script>
 <script src="src/loot.js"></script>
+<script src="src/db.js"></script>
 <script src="src/dungeon.js"></script>
+<script src="src/mission.js"></script>
+<script src="src/bosses.js"></script>
 <script src="src/input.js"></script>
 <script src="src/game.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/hub.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>
