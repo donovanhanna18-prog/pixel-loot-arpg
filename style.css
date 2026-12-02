@@ -19,7 +19,7 @@ button{font-family:inherit;cursor:pointer}
 #heroes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .hero{width:220px;background:var(--panel);border:3px solid var(--line);padding:12px;cursor:pointer;text-align:left;color:var(--text)}
 .hero:hover,.hero:focus{border-color:var(--gold);outline:none}
-.hero canvas{image-rendering:pixelated;display:block;margin:0 auto 10px;width:96px;height:96px}
+.hero canvas{image-rendering:pixelated;display:block;margin:0 auto 10px}
 .hero h3{margin:0 0 8px;font-size:11px;color:var(--gold)}
 .hero p{margin:0;font-size:8px;line-height:1.7;color:var(--dim)}
 #titleBtns{margin-top:16px}

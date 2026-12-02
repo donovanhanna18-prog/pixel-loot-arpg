@@ -3,16 +3,16 @@
 const TILE = 16;
 
 const ZONES = [
-  { id: 'crypt', name: 'HAUNTED CRYPT', dark: 0.72, light: '#ffb060',
+  { id: 'crypt', ambient: '#4a4268', name: 'HAUNTED CRYPT', dark: 0.72, light: '#ffb060',
     tiles: { style: 'stone', floor: '#3a3646', floor2: '#2c2937', detail: '#56506a', wall: '#5a5470', wall2: '#3e3950', top: '#17151f' },
     enemies: ['slime', 'bat', 'skeleton', 'archer'], brute: 'ghoul', boss: 'colossus' },
-  { id: 'neon', name: 'NEON METROPOLIS', dark: 0.55, light: '#40e0ff',
+  { id: 'neon', ambient: '#6a6492', name: 'NEON METROPOLIS', dark: 0.55, light: '#40e0ff',
     tiles: { style: 'grid', floor: '#222636', floor2: '#2f3a55', detail: '#35f0ff', wall: '#2a2840', wall2: '#ff4fd8', top: '#0c0d16' },
     enemies: ['thug', 'drone', 'gunner', 'thug'], brute: 'cyborg', boss: 'overlord' },
-  { id: 'caves', name: 'SUNKEN CAVERNS', dark: 0.7, light: '#7dffb0',
+  { id: 'caves', ambient: '#3e5a5e', name: 'SUNKEN CAVERNS', dark: 0.7, light: '#7dffb0',
     tiles: { style: 'cave', floor: '#2b3a36', floor2: '#22302c', detail: '#4fd08a', wall: '#4b5a4f', wall2: '#37443b', top: '#121a16' },
     enemies: ['bogslime', 'cavebat', 'shaman', 'bogslime'], brute: 'troll', boss: 'gloommother' },
-  { id: 'void', name: 'VOID STATION', dark: 0.62, light: '#b98cff',
+  { id: 'void', ambient: '#4c4280', name: 'VOID STATION', dark: 0.62, light: '#b98cff',
     tiles: { style: 'plate', floor: '#2a2f3d', floor2: '#1f2330', detail: '#8f7bff', wall: '#44506a', wall2: '#313a4f', top: '#0d0f1a' },
     enemies: ['voidslime', 'drone', 'android', 'android'], brute: 'mech', boss: 'sentinel' },
 ];
@@ -158,3 +158,31 @@ const RARE_A = ['Grim', 'Doom', 'Storm', 'Neon', 'Ash', 'Blood', 'Hex', 'Void', 
 const RARE_B = ['Fang', 'Song', 'Bite', 'Shell', 'Ward', 'Grasp', 'Spark', 'Veil', 'Mark', 'Coil', 'Thorn', 'Call', 'Shard', 'Pulse', 'Howl'];
 
 function xpForLevel(lv) { return Math.round(40 * Math.pow(lv, 1.6)); }
+
+// ---------- Visual looks (procedurally painted, see paint.js) ----------
+const HERO_LOOKS = {
+  hexweaver: { kind: 'chibi', skin: '#eab896', hair: '#4a2a7a', hairStyle: 'hood', eye: '#56e8ff', outfit: '#3a2d6b', outfit2: '#8f3fd1', trim: '#e6b84a', boots: '#2a1f3a', extras: ['robe', 'scarf', 'emblem'], glow: '#7dfcff' },
+  gunblade: { kind: 'chibi', skin: '#f0c4a4', hair: '#e8ecff', hairStyle: 'spiky', eye: '#e0343f', outfit: '#22566a', outfit2: '#163642', trim: '#e0343f', pants: '#2a2f48', boots: '#3a2a1e', glove: '#33333f', extras: ['scarf', 'coat'] },
+};
+const ENEMY_LOOKS = {
+  slime: { kind: 'slime', body: '#5ccf5a' },
+  bat: { kind: 'bat', body: '#6b4a8f', wing: '#4a2f6a', eye: '#ff4b5c' },
+  skeleton: { kind: 'chibi', skin: '#e8e2c8', hairStyle: 'skull', eye: '#ff4b5c', outfit: '#7d7868', outfit2: '#5a5470', trim: '#8a6a3a', pants: '#c9c3a8', boots: '#5a5648', glove: '#e8e2c8', extras: ['ribs', 'pauldrons'] },
+  archer: { kind: 'chibi', skin: '#e8e2c8', hairStyle: 'skull', eye: '#7dff5a', outfit: '#3f5f36', outfit2: '#2c4426', trim: '#8a6a3a', pants: '#c9c3a8', boots: '#4a4636', glove: '#e8e2c8', extras: ['ribs', 'cape'] },
+  ghoul: { kind: 'chibi', S: 1.5, body: 'bulky', skin: '#86b07a', hairStyle: 'bald', eye: '#ffec5a', outfit: '#4a5e3e', outfit2: '#2f3f28', trim: '#6b2a2a', pants: '#3d4a34', boots: '#2a1f16', extras: ['horns'], hornColor: '#d8d0b0' },
+  colossus: { kind: 'chibi', S: 2.4, body: 'bulky', skin: '#f2ecd4', hairStyle: 'skull', eye: '#ff2b3c', outfit: '#8a1f2a', outfit2: '#5a1018', trim: '#d4a83a', pants: '#cfc8ac', boots: '#6a6452', glove: '#f2ecd4', extras: ['ribs', 'pauldrons', 'crown', 'cape'] },
+  thug: { kind: 'chibi', skin: '#c98f6a', hair: '#1a1a24', hairStyle: 'mohawk', eye: '#2a1a1a', outfit: '#2b2b44', outfit2: '#ff4fd8', trim: '#ff4fd8', pants: '#3a3f75', boots: '#16161e', glove: '#16161e', extras: ['coat'] },
+  drone: { kind: 'drone', body: '#9aa3b8', trim: '#4b5368', eye: '#ff3d3d' },
+  gunner: { kind: 'chibi', skin: '#c98f6a', hair: '#2a3a4a', hairStyle: 'helmet', eye: '#35f0ff', outfit: '#1f6f86', outfit2: '#0f3a4a', trim: '#b8c4d8', pants: '#1b1b2a', boots: '#111118', glove: '#111118', extras: ['visor', 'pauldrons'], glow: '#35f0ff' },
+  cyborg: { kind: 'chibi', S: 1.5, body: 'bulky', skin: '#bfc7d8', hair: '#7a8399', hairStyle: 'helmet', eye: '#ff3d3d', outfit: '#5c6680', outfit2: '#ff4fd8', trim: '#9aa3b8', pants: '#3b4258', boots: '#22262f', glove: '#7a8399', extras: ['visor', 'pauldrons', 'emblem'], glow: '#ff3d3d' },
+  overlord: { kind: 'drone', S: 3, body: '#b8c0d4', trim: '#ff4fd8', eye: '#ff2b3c', spikes: true },
+  bogslime: { kind: 'slime', body: '#3fa0b0' },
+  cavebat: { kind: 'bat', body: '#8a6a4a', wing: '#5a4030', eye: '#ffe066' },
+  shaman: { kind: 'chibi', skin: '#86b07a', hair: '#8a5a2d', hairStyle: 'hood', eye: '#ffe066', outfit: '#4f6e34', outfit2: '#d0a040', trim: '#d0a040', boots: '#2a1f16', extras: ['robe', 'emblem'], glow: '#7dffb0' },
+  troll: { kind: 'chibi', S: 1.6, body: 'bulky', skin: '#6f9484', hairStyle: 'bald', eye: '#ff7a3d', outfit: '#5a4a3a', outfit2: '#3a2f24', trim: '#8a6a3a', pants: '#4a5a4a', boots: '#2a1f16', extras: ['horns'], hornColor: '#b8a888' },
+  gloommother: { kind: 'slime', S: 3, body: '#7a3fb0', crown: true },
+  voidslime: { kind: 'slime', body: '#8f5bff' },
+  android: { kind: 'chibi', skin: '#dfe4f0', hair: '#d0d6e8', hairStyle: 'helmet', eye: '#b98cff', outfit: '#8a93a8', outfit2: '#5a6278', trim: '#b98cff', pants: '#5a6278', boots: '#2a2f3d', glove: '#d0d6e8', extras: ['visor', 'antenna'], glow: '#b98cff' },
+  mech: { kind: 'chibi', S: 1.6, body: 'bulky', skin: '#8a93a8', hair: '#5a6a8a', hairStyle: 'helmet', eye: '#ff3d3d', outfit: '#5a6a8a', outfit2: '#ffb020', trim: '#ffb020', pants: '#313a4f', boots: '#1a1f2a', glove: '#5a6a8a', extras: ['visor', 'pauldrons'], glow: '#ffb020' },
+  sentinel: { kind: 'drone', S: 3, body: '#4a3f8a', trim: '#b98cff', eye: '#35f0ff', spikes: true },
+};

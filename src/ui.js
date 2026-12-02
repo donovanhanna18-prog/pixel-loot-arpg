@@ -19,9 +19,11 @@ const UI = (() => {
       const h = HEROES[key];
       const card = document.createElement('button');
       card.className = 'hero';
-      const spr = getSprite('hero_' + key, h.template, h.pal, 6);
-      const c = document.createElement('canvas'); c.width = 96; c.height = 96;
-      c.getContext('2d').drawImage(spr.frames[0], 0, 0);
+      const A = getActor('hero_' + key, HERO_LOOKS[key]);
+      const c = document.createElement('canvas'); c.width = A.w * 3; c.height = A.h * 3;
+      const cx2 = c.getContext('2d'); cx2.imageSmoothingEnabled = false;
+      cx2.drawImage(A.idle[0], 0, 0, A.w * 3, A.h * 3);
+      c.style.width = (A.w * 3) + 'px'; c.style.height = (A.h * 3) + 'px';
       card.appendChild(c);
       card.insertAdjacentHTML('beforeend', `<h3>${h.name}</h3><p>${h.blurb}</p><p style="margin-top:8px;color:#9fe8ff">${h.skills.map(s => s.name).join(' &middot; ')}</p>`);
       card.onclick = () => {

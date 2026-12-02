@@ -73,7 +73,19 @@ function genFloor(floor) {
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     if (t[y * W + x] === 0 && t[(y + 1) * W + x] === 1 && t[y * W + x - 1] === 0 && Math.random() < 0.07) torches.push({ x, y });
   }
-  return { w: W, h: H, t, rooms, start, stairs, stairsOpen: !boss, spawns, chests, torches, zone, floor, seen: new Uint8Array(W * H) };
+  // decorative props (some emit light)
+  const props = [], lights = [];
+  const kinds = PROPS[zone.id];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (t[y * W + x] !== 1 || Math.random() > 0.045) continue;
+    if (Math.abs(x - start.cx) < 3 && Math.abs(y - start.cy) < 3) continue;
+    if (Math.abs(x - stairs.x) < 2 && Math.abs(y - stairs.y) < 2) continue;
+    if (chests.some(c => c.x === x && c.y === y)) continue;
+    const kind = pick(kinds);
+    props.push({ x, y, kind });
+    if (PROP_LIGHT[kind]) lights.push({ x: x * TILE + 8, y: y * TILE + 10, color: PROP_LIGHT[kind], r: 46 });
+  }
+  return { w: W, h: H, t, rooms, start, stairs, stairsOpen: !boss, spawns, chests, torches, props, lights, zone, floor, seen: new Uint8Array(W * H) };
 }
 
 function isSolid(map, px, py) {
@@ -92,26 +104,50 @@ function lineOfSight(map, x0, y0, x1, y1) {
   return true;
 }
 
-// Pre-render the static floor into one big canvas.
+// Pre-render the static floor into one big canvas (two-tile-tall walls, AO, props).
 function renderMap(map) {
   const tiles = makeTiles(map.zone);
   const c = document.createElement('canvas');
   c.width = map.w * TILE; c.height = map.h * TILE;
   const x = c.getContext('2d');
   const r = mulberry(map.floor * 31 + 7);
+  const at = (tx, ty) => (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) ? 0 : map.t[ty * map.w + tx];
+  const kind = (tx, ty) => { // 'floor' | 'lo' | 'hi' | 'top'
+    if (at(tx, ty) === 1) return 'floor';
+    if (at(tx, ty + 1) === 1) return 'lo';
+    if (at(tx, ty + 2) === 1 && at(tx, ty + 1) === 0) return 'hi';
+    return 'top';
+  };
+  const lip = ramp(map.zone.tiles.top)[4];
   for (let ty = 0; ty < map.h; ty++) for (let tx = 0; tx < map.w; tx++) {
-    const v = map.t[ty * map.w + tx];
     const px = tx * TILE, py = ty * TILE;
-    if (v === 1) {
-      const f = r() < 0.75 ? 0 : 1 + ((r() * 3) | 0);
-      x.drawImage(tiles.floors[f], px, py);
-      // soft shadow under walls
-      if (ty > 0 && map.t[(ty - 1) * map.w + tx] === 0) { x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(px, py, 16, 4); }
-    } else {
-      const below = ty + 1 < map.h ? map.t[(ty + 1) * map.w + tx] : 0;
-      if (below === 1) x.drawImage(tiles.faces[r() < 0.8 ? 0 : 1 + ((r() * 2) | 0)], px, py);
-      else x.drawImage(tiles.top, px, py);
+    const k = kind(tx, ty);
+    if (k === 'floor') {
+      const rr = r();
+      const f = rr < 0.62 ? 0 : rr < 0.8 ? 4 : 1 + ((r() * 3) | 0) + (r() < 0.3 ? 4 : 0);
+      x.drawImage(tiles.floors[Math.min(f, tiles.floors.length - 1)], px, py);
+    } else if (k === 'lo') x.drawImage(tiles.facesLo[r() < 0.75 ? 0 : 1 + ((r() * (tiles.facesLo.length - 1)) | 0)], px, py);
+    else if (k === 'hi') x.drawImage(tiles.facesHi[r() < 0.7 ? 0 : 1 + ((r() * (tiles.facesHi.length - 1)) | 0)], px, py);
+    else {
+      x.drawImage(tiles.top, px, py);
+      x.fillStyle = lip;
+      const kb = kind(tx, ty + 1);
+      if (kb === 'hi' || kb === 'lo') x.fillRect(px, py + 15, 16, 1);
+      if (at(tx - 1, ty) === 1 || kind(tx - 1, ty) === 'hi' || kind(tx - 1, ty) === 'lo') x.fillRect(px, py, 1, 16);
+      if (at(tx + 1, ty) === 1 || kind(tx + 1, ty) === 'hi' || kind(tx + 1, ty) === 'lo') x.fillRect(px + 15, py, 1, 16);
     }
+  }
+  // ambient occlusion on floors next to walls
+  for (let ty = 0; ty < map.h; ty++) for (let tx = 0; tx < map.w; tx++) {
+    if (at(tx, ty) !== 1) continue;
+    const px = tx * TILE, py = ty * TILE;
+    if (!at(tx, ty - 1)) { const g = x.createLinearGradient(0, py, 0, py + 8); g.addColorStop(0, 'rgba(5,0,20,0.55)'); g.addColorStop(1, 'rgba(5,0,20,0)'); x.fillStyle = g; x.fillRect(px, py, 16, 8); }
+    if (!at(tx - 1, ty)) { const g = x.createLinearGradient(px, 0, px + 4, 0); g.addColorStop(0, 'rgba(5,0,20,0.4)'); g.addColorStop(1, 'rgba(5,0,20,0)'); x.fillStyle = g; x.fillRect(px, py, 4, 16); }
+    if (!at(tx + 1, ty)) { const g = x.createLinearGradient(px + 16, 0, px + 12, 0); g.addColorStop(0, 'rgba(5,0,20,0.4)'); g.addColorStop(1, 'rgba(5,0,20,0)'); x.fillStyle = g; x.fillRect(px + 12, py, 4, 16); }
+  }
+  for (const pr of map.props) {
+    x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(pr.x * TILE + 3, pr.y * TILE + 13, 10, 2);
+    x.drawImage(makeProp(pr.kind), pr.x * TILE, pr.y * TILE);
   }
   return c;
 }
