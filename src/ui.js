@@ -25,7 +25,11 @@ const UI = (() => {
       card.appendChild(c);
       card.insertAdjacentHTML('beforeend', `<h3>${h.name}</h3><p>${h.blurb}</p><p style="margin-top:8px;color:#9fe8ff">${h.skills.map(s => s.name).join(' &middot; ')}</p>`);
       card.onclick = () => {
-        if (save && !confirm('Start a new hero? This replaces your current save.')) return;
+        if (save && !card.dataset.armed) {
+          card.dataset.armed = '1';
+          card.insertAdjacentHTML('beforeend', '<p style="margin-top:8px;color:#ff4b5c">Click again to start a new hero. This replaces your current save.</p>');
+          return;
+        }
         $('title').style.display = 'none';
         startRun(newSave(key));
       };
